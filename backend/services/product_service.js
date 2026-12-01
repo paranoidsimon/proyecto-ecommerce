@@ -24,7 +24,7 @@ function productData(data, partial = false) {
   if (!data || typeof data !== 'object' || Array.isArray(data))
     throw httpError(400, 'Los datos del producto no son válidos');
 
-  const fields = ['name', 'description', 'category', 'price', 'stock', 'imageUrl', 'active'];
+  const fields = ['name', 'description', 'category', 'price', 'stock', 'imageUrl', 'active', 'featured'];
   const result = Object.fromEntries(fields
     .filter(field => Object.hasOwn(data, field))
     .map(field => [field, data[field]]));
@@ -52,6 +52,8 @@ function productData(data, partial = false) {
     throw httpError(400, 'El inventario debe ser un entero mayor o igual a cero');
   if (result.active !== undefined && typeof result.active !== 'boolean')
     throw httpError(400, 'El estado del producto no es válido');
+  if (result.featured !== undefined && typeof result.featured !== 'boolean')
+    throw httpError(400, 'El estado de producto destacado no es válido');
 
   for (const field of ['price', 'stock']) {
     if (result[field] !== undefined)
@@ -72,6 +74,7 @@ export class ProductService {
     minPrice,
     maxPrice,
     inStock = false,
+    featured,
     sort = 'newest',
   } = {}, includeInactive = false) {
     const filter = includeInactive ? {} : { active: true };
@@ -97,6 +100,13 @@ export class ProductService {
       };
     if (inStock === true || inStock === 'true')
       filter.stock = { $gt: 0 };
+    if (featured !== undefined) {
+      if (![true, false, 'true', 'false'].includes(featured))
+        throw httpError(400, 'El filtro de productos destacados no es válido');
+      filter.featured = featured === true || featured === 'true';
+      if (filter.featured)
+        filter.active = true;
+    }
 
     if (!Object.hasOwn(sortOptions, sort))
       throw httpError(400, 'El orden solicitado no es válido');

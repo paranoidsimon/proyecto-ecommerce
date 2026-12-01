@@ -22,6 +22,12 @@ export default function useCommerce() {
     getProduct: id => api.getJson(`/products/${encodeURIComponent(id)}`),
     getCategories: () => api.getJson('/categories'),
     addProduct: data => api.postJson('/products', data),
+    uploadProductImage: async file => {
+      const formData = new FormData();
+      formData.append('image', file);
+      const result = await api.postFormJson('/products/image', formData);
+      return new URL(result.imageUrl, new URL(api.urlBase).origin).toString();
+    },
     updateProduct: (id, data) => api.patchJson(`/products/${id}`, data),
     deleteProduct: id => api.deleteJson(`/products/${id}`),
     getCart: () => api.getJson('/cart'),

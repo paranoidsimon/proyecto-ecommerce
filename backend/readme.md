@@ -52,9 +52,10 @@ Todas las rutas están bajo `/api`. Las rutas protegidas requieren `Authorizatio
 | Método | Ruta | Acceso | Función |
 |---|---|---|---|
 | POST | `/register` | Público | Registrar cliente; el servidor asigna el rol |
-| GET | `/products?search=&category=&minPrice=&maxPrice=&inStock=&sort=` | Público | Buscar y filtrar productos activos (admin/vendedor también ve inactivos); orden: `newest`, `price-asc`, `price-desc`, `name-asc` |
+| GET | `/products?search=&category=&minPrice=&maxPrice=&inStock=&featured=&sort=` | Público | Buscar y filtrar productos activos (admin/vendedor también ve inactivos, excepto en `featured=true`); orden: `newest`, `price-asc`, `price-desc`, `name-asc` |
 | GET | `/products/:id` | Público | Consultar la ficha de un producto activo (admin/vendedor también puede ver inactivos) |
 | GET | `/categories` | Público | Listar categorías con productos activos (admin/vendedor también ve categorías de productos inactivos) |
+| POST | `/products/image` | Admin, vendedor | Subir imagen JPG, PNG o WebP (máximo 5 MB); las imágenes se guardan en `uploads/products` |
 | POST/PATCH/DELETE | `/products[/:id]` | Admin, vendedor | Gestionar catálogo e inventario |
 | GET | `/cart` | Cliente | Consultar carrito persistente |
 | POST | `/cart/:productId` | Cliente | Agregar una unidad |
@@ -66,3 +67,7 @@ Todas las rutas están bajo `/api`. Las rutas protegidas requieren `Authorizatio
 | POST | `/login` | Público | Crear una sesión y obtener el token Bearer |
 
 El checkout registra la orden pero no procesa pagos. Los importes se calculan con el precio del catálogo en servidor, nunca con un valor enviado por el navegador.
+
+Las imágenes subidas se almacenan en el disco del servidor y MongoDB conserva su URL en el producto. En despliegues, conserva la carpeta `backend/uploads` entre reinicios o configura almacenamiento persistente.
+
+El campo `featured` de los productos es booleano y permite activar la sección de destacados de la portada; los productos existentes quedan desactivados por defecto.

@@ -12,18 +12,40 @@ const emptyProduct = {
   stock: '',
   imageUrl: '',
   active: true,
+  featured: false,
 };
 
 export default function Products() {
   const { role } = useGlobal();
-  const { getProducts, getCategories, addProduct, updateProduct, deleteProduct } = useCommerce();
+  const {
+    getProducts,
+    getCategories,
+    addProduct,
+    uploadProductImage,
+    updateProduct,
+    deleteProduct,
+  } = useCommerce();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedEditId = searchParams.get('edit');
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(emptyProduct);
   const [editingId, setEditingId] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState('');
+  const [imageInputKey, setImageInputKey] = useState(0);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview(form.imageUrl);
+      return undefined;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [form.imageUrl, imageFile]);
 
   async function loadProducts() {
     try {
@@ -71,7 +93,10 @@ export default function Products() {
       stock: String(product.stock),
       imageUrl: product.imageUrl || '',
       active: product.active,
+      featured: product.featured === true,
     });
+    setImageFile(null);
+    setImageInputKey(current => current + 1);
   }
 
   async function submit(event) {
@@ -79,6 +104,8 @@ export default function Products() {
     setSaving(true);
     const payload = { ...form, price: Number(form.price), stock: Number(form.stock) };
     try {
+      if (imageFile)
+        payload.imageUrl = await uploadProductImage(imageFile);
       if (editingId)
         await updateProduct(editingId, payload);
       else
@@ -86,6 +113,8 @@ export default function Products() {
       toast.success(editingId ? 'Producto actualizado' : 'Producto creado');
       setForm(emptyProduct);
       setEditingId(null);
+      setImageFile(null);
+      setImageInputKey(current => current + 1);
       if (requestedEditId)
         setSearchParams(current => {
           current.delete('edit');
@@ -125,16 +154,43 @@ export default function Products() {
       </label>
       <label>Precio<input type="number" min="0" step="0.01" value={form.price} required onChange={event => change('price', event.target.value)} /></label>
       <label>Inventario<input type="number" min="0" step="1" value={form.stock} required onChange={event => change('stock', event.target.value)} /></label>
-      <label>URL de imagen<input type="url" value={form.imageUrl} onChange={event => change('imageUrl', event.target.value)} /></label>
+      <label>Elegir imagen desde la computadora
+        <input
+          key={imageInputKey}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={event => setImageFile(event.target.files?.[0] || null)}
+        />
+      </label>
+      {imagePreview && <div className="product-image-preview">
+        <img src={imagePreview} alt="Vista previa de la imagen del producto" />
+      </div>}
+      <label>O ingresar URL de imagen
+        <input
+          type="url"
+          value={form.imageUrl}
+          onChange={event => {
+            change('imageUrl', event.target.value);
+            setImageFile(null);
+            setImageInputKey(current => current + 1);
+          }}
+        />
+      </label>
       {editingId && <label className="checkbox-label">
         <input type="checkbox" checked={form.active} onChange={event => change('active', event.target.checked)} />
         Disponible en la tienda
       </label>}
+      <label className="checkbox-label">
+        <input type="checkbox" checked={form.featured} onChange={event => change('featured', event.target.checked)} />
+        Mostrar en productos destacados
+      </label>
       <div className="button-row">
         <button type="submit" disabled={saving}>{saving ? 'Guardando...' : editingId ? 'Guardar cambios' : 'Crear producto'}</button>
         {editingId && <button type="button" onClick={() => {
           setForm(emptyProduct);
           setEditingId(null);
+          setImageFile(null);
+          setImageInputKey(current => current + 1);
           if (requestedEditId)
             setSearchParams(current => {
               current.delete('edit');
@@ -148,7 +204,7 @@ export default function Products() {
       {products.map(product => <article key={product._id} className="management-item">
         <div>
           <strong>{product.name}</strong>
-          <span>{product.category || 'Sin categoría'} · ${product.price} · Stock: {product.stock} · {product.active ? 'Activo' : 'Inactivo'}</span>
+          <span>{product.category || 'Sin categoría'} · ${product.price} · Stock: {product.stock} · {product.active ? 'Activo' : 'Inactivo'}{product.featured ? ' · Destacado' : ''}</span>
         </div>
         <div className="button-row">
           <button onClick={() => edit(product)}>Editar</button>

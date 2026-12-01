@@ -1,98 +1,93 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { useTheme } from '@/hooks/use-theme';
+import useGlobal from '@/services/useGlobal';
 
 export default function HomeScreen() {
+  const theme = useTheme();
+  const { username, role } = useGlobal();
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.hero}>
+          <View style={styles.badge}>
+            <ThemedText style={styles.badgeText}>CATALOGO</ThemedText>
+          </View>
+          <ThemedText type="title" style={styles.heroTitle}>Tudda Market</ThemedText>
+          <ThemedText themeColor="textSecondary" style={styles.heroCopy}>
+            Consulta productos y usuarios desde una experiencia movil clara y rapida.
           </ThemedText>
-        </ThemedView>
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        {username && (
+          <View style={[styles.sessionCard, { backgroundColor: theme.backgroundElement }]}>
+            <ThemedText type="small" themeColor="textSecondary">Sesion activa</ThemedText>
+            <ThemedText type="smallBold">{username}</ThemedText>
+            {role && <ThemedText type="small" themeColor="textSecondary">{role}</ThemedText>}
+          </View>
+        )}
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        <View style={styles.grid}>
+          <Link href="/products" asChild>
+            <Pressable style={StyleSheet.flatten([styles.actionCard, { backgroundColor: theme.backgroundElement }])}>
+              <ThemedText type="subtitle" style={styles.cardNumber}>01</ThemedText>
+              <ThemedText type="smallBold">Explorar productos</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Precios, categoria y disponibilidad
+              </ThemedText>
+            </Pressable>
+          </Link>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+          <Link href="/users" asChild>
+            <Pressable style={StyleSheet.flatten([styles.actionCard, { backgroundColor: theme.backgroundElement }])}>
+              <ThemedText type="subtitle" style={styles.cardNumber}>02</ThemedText>
+              <ThemedText type="smallBold">Ver usuarios</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Informacion disponible para administradores
+              </ThemedText>
+            </Pressable>
+          </Link>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
+  safeArea: { flex: 1 },
+  content: {
+    width: '100%',
     maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
+    alignSelf: 'center',
     paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
+    paddingTop: Spacing.five,
+    paddingBottom: BottomTabInset + Spacing.four,
     gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
   },
+  hero: { gap: Spacing.four, paddingVertical: Spacing.four },
+  badge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#f21b1b',
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  heroTitle: { fontSize: Platform.OS === 'web' ? 64 : 44 },
+  heroCopy: { maxWidth: 520 },
+  sessionCard: { borderRadius: 16, padding: Spacing.three, gap: 4 },
+  grid: { gap: Spacing.three },
+  actionCard: { borderRadius: 18, padding: Spacing.four, gap: 6 },
+  cardNumber: { color: '#f21b1b' },
 });

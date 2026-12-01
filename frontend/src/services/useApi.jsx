@@ -11,7 +11,8 @@ export function ApiProvider({ children }) {
     options = { ...options };
 
     if (options.body) {
-      if (typeof options.body !== 'string') {
+      const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+      if (typeof options.body !== 'string' && !isFormData) {
         options.body = JSON.stringify(options.body);
 
         options.headers ??= {};
@@ -66,6 +67,14 @@ export function ApiProvider({ children }) {
     });
   }
 
+  async function postFormJson(url, body) {
+    return await request(url, {
+      method: 'POST',
+      body,
+      json: true,
+    });
+  }
+
   async function getJson(url, options = {}) {
     return await request(url, {
       method: 'GET',
@@ -108,6 +117,7 @@ export function ApiProvider({ children }) {
       setAuthorization,
       post,
       postJson,
+      postFormJson,
       getJson,
       deleteJson,
       patchJson,

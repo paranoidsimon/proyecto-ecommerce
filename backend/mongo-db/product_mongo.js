@@ -8,4 +8,5 @@ export default mongoose.model('products', new mongoose.Schema({
   stock: { type: Number, required: true, min: 0, default: 0 },
   imageUrl: { type: String, default: '' },
   active: { type: Boolean, default: true },
+  featured: { type: Boolean, default: false },
 }, { timestamps: true }));

@@ -2,6 +2,30 @@
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## Conectar desde un telefono
+
+Expo Go puede conectarse a Metro por un tunel, pero la API necesita una direccion
+accesible por separado. Para exponer el backend durante desarrollo, inicia un
+tunel para el puerto 3000 (por ejemplo, con `ngrok http 3000`) y copia su URL
+HTTPS de reenvio.
+
+Crea `mobile/.env.local` con la URL del tunel y el prefijo `/api`:
+
+```env
+EXPO_PUBLIC_API_URL=https://tu-url-de-backend.ngrok-free.app/api
+```
+
+Reinicia Expo para cargar la variable:
+
+```bash
+npx expo start --tunnel ngrok --clear
+```
+
+La URL de `EXPO_PUBLIC_API_URL` es publica en el bundle de la app; no pongas
+secretos ahi. Usa este tunel solo para desarrollo. Si el telefono llega a la PC
+directamente por la red local, puedes omitir `.env.local`; por defecto se usa
+`http://192.168.1.6:3000/api`.
+
 ## Get started
 
 1. Install dependencies

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import useCommerce from '../services/useCommerce';
 import useGlobal from '../services/useGlobal';
+import ProductCarousel from '../components/ProductCarousel';
 
 const money = value => new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -16,7 +17,10 @@ export default function Home() {
   const query = searchParams.toString();
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const [featuredProducts, setFeaturedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const hasCatalogFilters = ['search', 'category', 'minPrice', 'maxPrice', 'inStock', 'sort']
+    .some(filter => searchParams.has(filter));
 
   async function loadProducts(filters = {}) {
     setLoading(true);
@@ -41,6 +45,13 @@ export default function Home() {
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    getProducts({ featured: true }).then(setFeaturedProducts).catch(error => {
+      toast.error(error.message || 'No se pudieron cargar los productos destacados');
+    });
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function addToCart(product) {
     if (role !== 'customer') {
       toast.info('Inicia sesión o crea una cuenta de cliente para comprar.');
@@ -54,9 +65,48 @@ export default function Home() {
     }
   }
 
+  function renderProductCard(product) {
+    return <article className="product-card" key={product._id}>
+      <Link className="product-card-image" to={`/products/${product._id}`} aria-label={`Ver ficha de ${product.name}`}>
+        {product.imageUrl
+          ? <img src={product.imageUrl} alt={product.name} />
+          : <span>Imagen no disponible</span>}
+      </Link>
+      <div className="product-card-content">
+        <h2>
+          <Link to={`/products/${product._id}`}>{product.name}</Link>
+        </h2>
+        <strong>{money(product.price)}</strong>
+        {role === 'customer'
+          ? <button
+            disabled={product.stock < 1}
+            onClick={() => addToCart(product)}
+          >Agregar al carrito</button>
+          : role === 'admin' || role === 'seller'
+            ? <Link
+              className="product-action-button"
+              to={`/products/manage?edit=${encodeURIComponent(product._id)}`}
+            >Editar producto</Link>
+            : <Link className="product-action-button" to="/login">Iniciar sesión para comprar</Link>}
+      </div>
+    </article>;
+  }
+
   return <section className="store-page">
     <h1>Tienda</h1>
     <p>Encuentra tus productos favoritos.</p>
+    {!hasCatalogFilters && <div className="home-product-sections">
+      <ProductCarousel
+        title="Productos destacados"
+        products={featuredProducts}
+        renderProduct={renderProductCard}
+      />
+      {!loading && <ProductCarousel
+        title="Otros productos"
+        products={products.filter(product => !product.featured)}
+        renderProduct={renderProductCard}
+      />}
+    </div>}
     <div className="catalog-layout">
       <form
         className="catalog-filters"
@@ -117,32 +167,11 @@ export default function Home() {
       <div className="catalog-results">
         {loading ? <p>Cargando productos...</p> : products.length === 0
           ? <p>No hay productos disponibles.</p>
-          : <div className="product-grid">
-            {products.map(product => <article className="product-card" key={product._id}>
-              <Link className="product-card-image" to={`/products/${product._id}`} aria-label={`Ver ficha de ${product.name}`}>
-                {product.imageUrl
-                  ? <img src={product.imageUrl} alt={product.name} />
-                  : <span>Imagen no disponible</span>}
-              </Link>
-              <div className="product-card-content">
-                <h2>
-                  <Link to={`/products/${product._id}`}>{product.name}</Link>
-                </h2>
-                <strong>{money(product.price)}</strong>
-                {role === 'customer'
-                  ? <button
-                    disabled={product.stock < 1}
-                    onClick={() => addToCart(product)}
-                  >Agregar al carrito</button>
-                  : role === 'admin' || role === 'seller'
-                    ? <Link
-                      className="product-action-button"
-                      to={`/products/manage?edit=${encodeURIComponent(product._id)}`}
-                    >Editar producto</Link>
-                    : <Link className="product-action-button" to="/login">Iniciar sesión para comprar</Link>}
-              </div>
-            </article>)}
-          </div>}
+          : hasCatalogFilters
+            ? <div className="product-grid product-grid--results">
+              {products.map(renderProductCard)}
+            </div>
+            : <p className="catalog-hint">Explora los destacados o desplázate por otros productos.</p>}
       </div>
     </div>
   </section>;

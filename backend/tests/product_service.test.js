@@ -12,6 +12,7 @@ const products = [
     price: 20,
     stock: 3,
     active: true,
+    featured: true,
     createdAt: new Date('2026-01-02'),
   },
   {
@@ -22,6 +23,7 @@ const products = [
     price: 10,
     stock: 0,
     active: true,
+    featured: false,
     createdAt: new Date('2026-01-01'),
   },
   {
@@ -32,12 +34,15 @@ const products = [
     price: 15,
     stock: 5,
     active: false,
+    featured: true,
     createdAt: new Date('2025-12-01'),
   },
 ];
 
 function matches(product, filter) {
   if (filter.active === true && !product.active)
+    return false;
+  if (filter.featured !== undefined && Boolean(product.featured) !== filter.featured)
     return false;
   if (filter.category && product.category !== filter.category)
     return false;
@@ -56,6 +61,9 @@ function matches(product, filter) {
 }
 
 addDependency('productRepo', {
+  async create(data) {
+    return { ...data, _id: 'new-product' };
+  },
   find(filter) {
     return {
       sort: async order => {
@@ -106,6 +114,24 @@ test('rechaza filtros de precio y orden inválidos', async () => {
   );
   await assert.rejects(
     service.getList({ sort: 'random' }),
+    error => error.statusCode === 400,
+  );
+});
+
+test('filtra productos destacados y excluye inactivos incluso para administradores', async () => {
+  const result = await service.getList({ featured: 'true' }, true);
+  assert.deepEqual(result.map(product => product.name), ['Cámara']);
+  await assert.rejects(
+    service.getList({ featured: 'yes' }),
+    error => error.statusCode === 400,
+  );
+});
+
+test('acepta el campo featured al crear productos y exige un booleano', async () => {
+  const product = await service.add({ name: 'Nuevo destacado', price: 12, featured: true });
+  assert.equal(product.featured, true);
+  await assert.rejects(
+    service.add({ name: 'Inválido', price: 12, featured: 'true' }),
     error => error.statusCode === 400,
   );
 });

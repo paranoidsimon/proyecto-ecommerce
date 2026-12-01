@@ -7,6 +7,7 @@ import './dependencies.js';
 import errorMiddleware from './middlewares/error_middleware.js';
 import checkAuthorizationTokenMiddleware from './middlewares/check_authorization_token_middleware.js';
 import logMiddleware from './middlewares/log_middleware.js';
+import { productImageDirectory } from './middlewares/product_image_upload_middleware.js';
 //import bcrypt from 'bcrypt';
 
 //console.log('Hash de 1234:', await bcrypt.hash('1234', 10));
@@ -15,6 +16,11 @@ try {
   const app = express();
 
   app.use(cors());
+  app.use('/uploads/products', express.static(productImageDirectory, {
+    fallthrough: false,
+    index: false,
+    maxAge: '1d',
+  }));
   app.use(express.json());
   app.use(logMiddleware);
   app.use(checkAuthorizationTokenMiddleware);
