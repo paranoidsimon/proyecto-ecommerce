@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 
 type ApiContextValue = {
   authorization: string;
+  urlBase: string;
   setAuthorization: (authorization: string) => void;
   getJson: (url: string) => Promise<any>;
   postJson: (url: string, body: any) => Promise<any>;
@@ -12,7 +13,7 @@ const ApiContext = createContext<ApiContextValue | undefined>(undefined);
 export function ApiProvider({ children }: { children: ReactNode }) {
   const [authorization, setAuthorization] = useState('');
   const urlBase = (
-    process.env.EXPO_PUBLIC_API_URL || 'http://192.168.1.6:3000/api'
+    process.env.EXPO_PUBLIC_API_URL || 'http://192.168.18.55:3000/api'
   ).replace(/\/+$/, '');
 
   const request = useCallback(async (url: string, options: RequestInit = {}) => {
@@ -52,7 +53,7 @@ export function ApiProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <ApiContext.Provider value={{ authorization, setAuthorization, getJson, postJson }}>
+    <ApiContext.Provider value={{ authorization, urlBase, setAuthorization, getJson, postJson }}>
       {children}
     </ApiContext.Provider>
   );

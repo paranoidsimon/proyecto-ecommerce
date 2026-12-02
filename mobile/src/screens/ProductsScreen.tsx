@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   RefreshControl,
   StyleSheet,
   TextInput,
@@ -21,11 +22,12 @@ type Product = {
   price: number;
   stock: number;
   active: boolean;
+  imageUrl?: string;
 };
 
 export default function ProductsScreen() {
   const theme = useTheme();
-  const { getProducts } = useCommerce();
+  const { getProducts, getProductImageUrl } = useCommerce();
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -100,6 +102,13 @@ export default function ProductsScreen() {
         }
         renderItem={({ item }) => (
           <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+            {item.imageUrl ? (
+              <Image
+                source={{ uri: getProductImageUrl(item.imageUrl) }}
+                style={styles.productImage}
+                resizeMode="cover"
+              />
+            ) : null}
             <View style={styles.cardTop}>
               <View style={{ flex: 1 }}>
                 <ThemedText type="smallBold" style={styles.productName}>{item.name}</ThemedText>
@@ -158,6 +167,11 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: Spacing.three,
     gap: 12,
+  },
+  productImage: {
+    width: '100%',
+    height: 180,
+    borderRadius: 12,
   },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   productName: { fontSize: 17 },

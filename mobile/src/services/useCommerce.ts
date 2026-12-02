@@ -9,6 +9,13 @@ export default function useCommerce() {
       const query = search ? `?search=${encodeURIComponent(search)}` : '';
       return getJson(`/products${query}`);
   }, [getJson]);
+  const getProductImageUrl = useCallback((imageUrl: string) => {
+    const apiOrigin = new URL(api.urlBase).origin;
+    const image = new URL(imageUrl, apiOrigin);
+    if (image.pathname.startsWith('/uploads/products/'))
+      return new URL(image.pathname + image.search + image.hash, apiOrigin).toString();
+    return image.toString();
+  }, [api.urlBase]);
 
-  return { getProducts };
+  return { getProducts, getProductImageUrl };
 }

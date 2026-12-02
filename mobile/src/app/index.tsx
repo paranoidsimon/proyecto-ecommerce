@@ -18,7 +18,7 @@ export default function HomeScreen() {
           <View style={styles.badge}>
             <ThemedText style={styles.badgeText}>CATALOGO</ThemedText>
           </View>
-          <ThemedText type="title" style={styles.heroTitle}>Tudda Market</ThemedText>
+          <ThemedText type="title" style={styles.heroTitle}>Tienda</ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.heroCopy}>
             Consulta productos y usuarios desde una experiencia movil clara y rapida.
           </ThemedText>
