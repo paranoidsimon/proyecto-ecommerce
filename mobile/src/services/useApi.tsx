@@ -6,6 +6,8 @@ type ApiContextValue = {
   setAuthorization: (authorization: string) => void;
   getJson: (url: string) => Promise<any>;
   postJson: (url: string, body: any) => Promise<any>;
+  putJson: (url: string, body: any) => Promise<any>;
+  deleteJson: (url: string) => Promise<any>;
 };
 
 const ApiContext = createContext<ApiContextValue | undefined>(undefined);
@@ -51,9 +53,26 @@ export function ApiProvider({ children }: { children: ReactNode }) {
       request(url, { method: 'POST', body: JSON.stringify(body) }),
     [request]
   );
+  const putJson = useCallback(
+    (url: string, body: any) =>
+      request(url, { method: 'PUT', body: JSON.stringify(body) }),
+    [request]
+  );
+  const deleteJson = useCallback(
+    (url: string) => request(url, { method: 'DELETE' }),
+    [request]
+  );
 
   return (
-    <ApiContext.Provider value={{ authorization, urlBase, setAuthorization, getJson, postJson }}>
+    <ApiContext.Provider value={{
+      authorization,
+      urlBase,
+      setAuthorization,
+      getJson,
+      postJson,
+      putJson,
+      deleteJson,
+    }}>
       {children}
     </ApiContext.Provider>
   );

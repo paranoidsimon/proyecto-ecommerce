@@ -3,23 +3,25 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import useGlobal from '@/services/useGlobal';
 import { ThemedText } from './themed-text';
-
-const tabs = [
-  { name: 'Inicio', href: '/' },
-  { name: 'Productos', href: '/products' },
-  { name: 'Usuarios', href: '/users' },
-  { name: 'Cuenta', href: '/login' },
-] as const;
 
 export default function AppTabs() {
   const pathname = usePathname();
   const theme = useTheme();
+  const { role } = useGlobal();
+  const tabs = [
+    { name: 'Inicio', href: '/' },
+    { name: 'Productos', href: '/products' },
+    { name: 'Carrito', href: '/cart' },
+    { name: 'Usuarios', href: '/users', adminOnly: true },
+    { name: 'Cuenta', href: '/login' },
+  ] as const;
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.inner}>
-        {tabs.map((tab) => {
+        {tabs.filter((tab) => !('adminOnly' in tab) || role === 'admin').map((tab) => {
           const active = tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href);
           return (
             <Link href={tab.href} asChild key={tab.href}>

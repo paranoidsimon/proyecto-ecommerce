@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -9,49 +9,47 @@ import useGlobal from '@/services/useGlobal';
 
 export default function HomeScreen() {
   const theme = useTheme();
-  const { username, role } = useGlobal();
+  const { role } = useGlobal();
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <View style={styles.badge}>
-            <ThemedText style={styles.badgeText}>CATALOGO</ThemedText>
-          </View>
           <ThemedText type="title" style={styles.heroTitle}>Tienda</ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.heroCopy}>
-            Consulta productos y usuarios desde una experiencia movil clara y rapida.
+            Encuentra tus productos favoritos.
           </ThemedText>
         </View>
-
-        {username && (
-          <View style={[styles.sessionCard, { backgroundColor: theme.backgroundElement }]}>
-            <ThemedText type="small" themeColor="textSecondary">Sesion activa</ThemedText>
-            <ThemedText type="smallBold">{username}</ThemedText>
-            {role && <ThemedText type="small" themeColor="textSecondary">{role}</ThemedText>}
-          </View>
-        )}
 
         <View style={styles.grid}>
           <Link href="/products" asChild>
             <Pressable style={StyleSheet.flatten([styles.actionCard, { backgroundColor: theme.backgroundElement }])}>
-              <ThemedText type="subtitle" style={styles.cardNumber}>01</ThemedText>
-              <ThemedText type="smallBold">Explorar productos</ThemedText>
+              <ThemedText type="subtitle">Productos</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                Precios, categoria y disponibilidad
+                Explora el catálogo y descubre lo que buscas.
               </ThemedText>
             </Pressable>
           </Link>
 
-          <Link href="/users" asChild>
+          <Link href="/cart" asChild>
             <Pressable style={StyleSheet.flatten([styles.actionCard, { backgroundColor: theme.backgroundElement }])}>
-              <ThemedText type="subtitle" style={styles.cardNumber}>02</ThemedText>
-              <ThemedText type="smallBold">Ver usuarios</ThemedText>
+              <ThemedText type="subtitle">Tu carrito</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                Informacion disponible para administradores
+                Revisa tus productos y confirma tu pedido.
               </ThemedText>
             </Pressable>
           </Link>
+
+          {role === 'admin' && (
+            <Link href="/users" asChild>
+              <Pressable style={StyleSheet.flatten([styles.actionCard, { backgroundColor: theme.backgroundElement }])}>
+                <ThemedText type="subtitle">Usuarios</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Consulta las cuentas registradas.
+                </ThemedText>
+              </Pressable>
+            </Link>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -69,25 +67,9 @@ const styles = StyleSheet.create({
     paddingBottom: BottomTabInset + Spacing.four,
     gap: Spacing.three,
   },
-  hero: { gap: Spacing.four, paddingVertical: Spacing.four },
-  badge: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#f21b1b',
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-  },
-  badgeText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  heroTitle: { fontSize: Platform.OS === 'web' ? 64 : 44 },
+  hero: { gap: Spacing.two, paddingVertical: Spacing.four },
+  heroTitle: { fontSize: 38, lineHeight: 44 },
   heroCopy: { maxWidth: 520 },
-  sessionCard: { borderRadius: 16, padding: Spacing.three, gap: 4 },
   grid: { gap: Spacing.three },
-  actionCard: { borderRadius: 18, padding: Spacing.four, gap: 6 },
-  cardNumber: { color: '#f21b1b' },
+  actionCard: { borderRadius: 12, padding: Spacing.four, gap: 8 },
 });
